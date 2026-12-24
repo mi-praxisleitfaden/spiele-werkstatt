@@ -86,9 +86,11 @@ pre mark{background:var(--stern);color:var(--nacht);padding:0 4px;border-radius:
 .bilder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .bilder figure{margin:0}
 .bilder figcaption{font-weight:700;margin-bottom:6px}
-.bilder img,.leer{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.bilder img,.leer{width:100%;aspect-ratio:1;object-fit:contain;background:#e3e9e7;border-radius:12px;display:block}
 .leer{display:grid;place-items:center;text-align:center;padding:14px;border:2px dashed #8ea6a4;color:#46606c}
 input[type=file]{max-width:100%;font-size:.95rem;margin-top:8px}
+button.einf{width:100%;margin-top:10px;padding:10px;font-size:.95rem}
+.datei{display:block;margin-top:8px;font-size:.92rem}
 table{border-collapse:collapse;width:100%;margin:14px 0}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--linie);vertical-align:middle}
 td select{margin:0;min-width:80px}
@@ -219,23 +221,24 @@ dialog::backdrop{background:#10293abb}
  <label class="feld">Unsere Beobachtungen<textarea data-save="l1_beob" data-label="Beobachtungen zur Vorlage" placeholder="In der Mitte … / Links … / Rechts … / Hintergrund …"></textarea></label>
 </li>
 <li class="schritt" data-min="13"><h3>Erster Versuch</h3>
- <p>Schreibt euren ersten Prompt. Kopiert ihn, tippt auf «Schabi öffnen» und dort auf «Bild erstellen». Sichert das Bild in den Fotos.</p>
+ <p>Schreibt euren ersten Prompt. Kopiert ihn, tippt auf «Schabi öffnen» und dort auf «Bild erstellen». Wählt beim Seitenverhältnis ein Quadrat, wie bei der Vorlage. Haltet danach den Finger auf das fertige Bild und tippt auf «Kopieren».</p>
  <label class="feld">Prompt 1<textarea data-save="l1_p1" data-label="Prompt 1" rows="4" placeholder="Erstelle ein Bild …"></textarea></label>
  <div class="reihe"><button type="button" data-copy="l1_p1">Prompt 1 kopieren</button><a class="knopf leise" data-schabi target="_blank" rel="noopener">Schabi öffnen</a></div>
  <details><summary>Hilfe 1: Wie fangen wir an?</summary><p>Beginnt mit dem Ganzen und geht dann zu den Einzelheiten: Was für ein Bild ist es? Was ist das Wichtigste? Was steht daneben? Wie sieht der Hintergrund aus?</p></details>
  <details><summary>Hilfe 2: Satzanfänge</summary><blockquote>Ein quadratisches Bild im Stil von … Der Hintergrund ist … In der Mitte steht … Links davon … Rechts davon … Unten sieht man …</blockquote></details>
 </li>
 <li class="schritt" data-min="8"><h3>Vergleicht wie Detektive</h3>
- <p>Fügt euer Bild ein und haltet es neben die Vorlage. Sucht <strong>drei Abweichungen</strong>. «Der Baum ist grün statt pink» hilft euch weiter. «Sieht anders aus» hilft nicht.</p>
+ <p>Tippt unter «Bild 1» auf «Kopiertes Bild einfügen» und vergleicht es mit der Vorlage. Sucht <strong>drei Abweichungen</strong>. «Der Baum ist grün statt pink» hilft euch weiter. «Sieht anders aus» hilft nicht.</p>
  <div class="bilder">
   <figure><figcaption>Vorlage</figcaption><img data-vorlage alt="Bildvorlage"></figure>
   <figure><figcaption>Bild 1</figcaption><div data-bild="b1"></div></figure>
   <figure><figcaption>Bild 2</figcaption><div data-bild="b2"></div></figure>
  </div>
+ <details><summary>Das Einfügen klappt nicht</summary><ul><li>Fragt das iPad nach, tippt auf «Einsetzen» oder «Einfügen».</li><li>Kopiert das Bild nochmals. Nach dem Kopieren von Text ist das Bild nicht mehr in der Zwischenablage.</li><li>Klappt es weiterhin nicht: Sichert das Bild in den Fotos und wählt es über die Dateiauswahl unter dem Knopf.</li></ul></details>
  <label class="feld">Drei Abweichungen<textarea data-save="l1_abw" data-label="Drei Abweichungen bei Bild 1" placeholder="1. … statt …&#10;2. … fehlt&#10;3. … ist zu …"></textarea></label>
 </li>
 <li class="schritt" data-min="10"><h3>Zweiter Versuch</h3>
- <p>Verbessert den Prompt gezielt. Zu jeder Abweichung gehört eine Änderung. Erstellt das zweite Bild und fügt es oben ein.</p>
+ <p>Verbessert den Prompt gezielt. Zu jeder Abweichung gehört eine Änderung. Erstellt das zweite Bild, kopiert es und fügt es in Schritt 3 unter «Bild 2» ein.</p>
  <label class="feld">Prompt 2<textarea data-save="l1_p2" data-label="Prompt 2" rows="5" placeholder="Kopiert Prompt 1 hierher und ergänzt ihn."></textarea></label>
  <div class="reihe"><button type="button" data-copy="l1_p2">Prompt 2 kopieren</button><button type="button" class="leise" id="p1zu2">Prompt 1 hierher übernehmen</button></div>
  <details><summary>Hilfe: Was könnt ihr noch genauer sagen?</summary><ul><li>Anzahl: «drei runde Fenster» statt «Fenster»</li><li>Grösse: «halb so hoch wie …»</li><li>Blickwinkel: von vorne, von oben, schräg von oben</li><li>Was nicht vorkommen soll: «keine Schrift»</li></ul></details>
@@ -580,10 +583,32 @@ function bilderZeigen() {
     const k = d.dataset.bild, n = k.slice(1); d.innerHTML = '';
     if (S[k]) { const i = new Image(); i.src = S[k]; i.alt = 'Euer Bild ' + n; d.append(i); }
     else d.innerHTML = '<div class="leer">Hier erscheint euer Bild ' + n + '</div>';
-    const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.setAttribute('aria-label', 'Bild ' + n + ' einfügen');
-    f.onchange = () => bildLaden(f.files[0], k); d.append(f);
+    const b = document.createElement('button'); b.type = 'button'; b.className = S[k] ? 'leise einf' : 'einf';
+    b.textContent = 'Kopiertes Bild einfügen'; b.setAttribute('aria-label', 'Kopiertes Bild als Bild ' + n + ' einfügen');
+    b.onclick = () => bildEinfuegen(k); d.append(b);
+    const l = document.createElement('label'); l.className = 'datei'; l.textContent = 'oder aus Fotos/Dateien wählen';
+    const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.setAttribute('aria-label', 'Bild ' + n + ' aus Fotos oder Dateien wählen');
+    f.onchange = () => bildLaden(f.files[0], k); l.append(f); d.append(l);
   });
 }
+async function bildEinfuegen(k) {
+  if (!navigator.clipboard || !navigator.clipboard.read) { toast('Einfügen geht in diesem Browser nicht. Wählt das Bild aus den Fotos.'); return; }
+  try {
+    for (const e of await navigator.clipboard.read()) {
+      const typ = e.types.find(t => t.startsWith('image/'));
+      if (typ) { bildLaden(await e.getType(typ), k); return; }
+    }
+    toast('Es ist kein Bild kopiert. Haltet in Schabi den Finger auf das Bild und tippt auf «Kopieren».');
+  } catch (x) { toast('Einfügen hat nicht geklappt. Tippt nochmals auf den Knopf und erlaubt das Einfügen, oder wählt das Bild aus den Fotos.'); }
+}
+/* Einfügen mit der Tastatur (Cmd+V oder Ctrl+V) */
+document.addEventListener('paste', e => {
+  if ($('#l1').hidden || !e.clipboardData) return;
+  const f = [...e.clipboardData.files].find(x => x.type.startsWith('image/')); if (!f) return;
+  e.preventDefault();
+  const k = !S.b1 ? 'b1' : !S.b2 ? 'b2' : '';
+  if (k) bildLaden(f, k); else toast('Beide Plätze sind belegt. Tippt unter dem Bild, das ihr ersetzen wollt, auf «Kopiertes Bild einfügen».');
+});
 function bildLaden(datei, k) {
   if (!datei) return;
   const u = URL.createObjectURL(datei), i = new Image();
@@ -591,7 +616,7 @@ function bildLaden(datei, k) {
     const m = Math.min(1, 800 / Math.max(i.width, i.height)), c = document.createElement('canvas');
     c.width = i.width * m; c.height = i.height * m; const x = c.getContext('2d');
     x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height);
-    S[k] = c.toDataURL('image/jpeg', .8); speichern(); bilderZeigen(); URL.revokeObjectURL(u);
+    S[k] = c.toDataURL('image/jpeg', .8); if (speichern()) toast('Bild ' + k.slice(1) + ' ist eingefügt.'); bilderZeigen(); URL.revokeObjectURL(u);
   };
   i.onerror = () => toast('Dieses Bild lässt sich nicht öffnen. Versucht es mit einem Bildschirmfoto.');
   i.src = u;
